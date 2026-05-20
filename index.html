@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealScope — M&A Target Screener</title>
+    <style>
+        :root {
+            --primary-navy: #001f3f;
+            --secondary-navy: #003366;
+            --accent-gold: #c5a059;
+            --text-white: #ffffff;
+            --text-gray: #a0aec0;
+            --bg-light: #f7fafc;
+            --border-color: #e2e8f0;
+            --success-green: #48bb78;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--primary-navy);
+            line-height: 1.6;
+        }
+
+        /* Hero Banner Fallback */
+        /* Note: Nano Banana image generation was attempted but unavailable due to connection issues. */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-navy) 100%);
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid var(--accent-gold);
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -10%;
+            width: 120%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(197, 160, 89, 0.1) 0%, transparent 70%);
+            transform: rotate(-15deg);
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            color: var(--text-white);
+            padding: 1rem;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            letter-spacing: 2px;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.25rem;
+            color: var(--accent-gold);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Top Target Card */
+        .top-target-section {
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            border-left: 5px solid var(--accent-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-content h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content h3 {
+            font-size: 1.8rem;
+            color: var(--primary-navy);
+        }
+
+        .card-stats {
+            text-align: right;
+        }
+
+        .score-badge {
+            background: var(--primary-navy);
+            color: var(--text-white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Filters */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .search-box {
+            flex-grow: 1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-navy);
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background-color: var(--primary-navy);
+            color: var(--text-white);
+        }
+
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .num {
+            text-align: right;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 600;
+        }
+
+        .fit-score {
+            font-weight: bold;
+            color: var(--secondary-navy);
+        }
+
+        .description {
+            font-size: 0.85rem;
+            color: #4a5568;
+            max-width: 250px;
+        }
+
+        footer {
+            margin-top: 4rem;
+            padding: 2rem;
+            background: var(--primary-navy);
+            color: var(--text-gray);
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            .card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .card-stats {
+                text-align: center;
+                margin-top: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-banner">
+        <header>
+            <h1>DealScope</h1>
+            <p>Screen targets. Compare value. Decide faster.</p>
+        </header>
+    </div>
+
+    <main>
+        <!-- Top Target Highlight -->
+        <section class="top-target-section">
+            <div id="topTargetCard" class="card">
+                <div class="card-content">
+                    <h2>Priority Acquisition Target</h2>
+                    <h3 id="topTargetName">Loading...</h3>
+                    <p id="topTargetDesc" style="color: #4a5568; margin-top: 0.5rem;"></p>
+                </div>
+                <div class="card-stats">
+                    <div style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 0.3rem;">FIT SCORE</div>
+                    <span id="topTargetScore" class="score-badge">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filters -->
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search targets by name or description...">
+            </div>
+            <div class="filter-box">
+                <select id="sectorFilter">
+                    <option value="">All Sectors</option>
+                    <option value="Software">Software</option>
+                    <option value="Renewables">Renewables</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Industrials">Industrials</option>
+                    <option value="Consumer">Consumer</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Targets Table -->
+        <div class="table-container">
+            <table id="targetsTable">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Sector</th>
+                        <th>Country</th>
+                        <th class="num">Revenue (€M)</th>
+                        <th class="num">EBITDA %</th>
+                        <th class="num">Multiple</th>
+                        <th class="num">Fit Score</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 DealScope Financial Analytics. Fictional data for educational purposes only. | Confidential & Proprietary
+    </footer>
+
+    <script>
+        // Fictional Dataset
+        const targets = [
+            {
+                name: "TechCo Solutions",
+                sector: "Software",
+                country: "Germany",
+                revenue: 150,
+                ebitda: "25%",
+                multiple: "12.0x",
+                fit: 85,
+                desc: "Enterprise SaaS provider specializing in logistical optimization and AI middleware."
+            },
+            {
+                name: "GreenEnergy Inc",
+                sector: "Renewables",
+                country: "France",
+                revenue: 420,
+                ebitda: "15%",
+                multiple: "15.2x",
+                fit: 92,
+                desc: "Market leader in high-efficiency solar panels with significant patent portfolio."
+            },
+            {
+                name: "MedLink Systems",
+                sector: "Healthcare",
+                country: "UK",
+                revenue: 85,
+                ebitda: "10%",
+                multiple: "8.5x",
+                fit: 70,
+                desc: "Integrated telemedicine platform connecting rural clinics with specialist hubs."
+            },
+            {
+                name: "AutoParts Pro",
+                sector: "Industrials",
+                country: "Italy",
+                revenue: 600,
+                ebitda: "18%",
+                multiple: "6.4x",
+                fit: 65,
+                desc: "Tier-1 automotive supplier aggressively pivoting to electric vehicle components."
+            },
+            {
+                name: "RetailGen",
+                sector: "Consumer",
+                country: "Spain",
+                revenue: 210,
+                ebitda: "12%",
+                multiple: "9.1x",
+                fit: 78,
+                desc: "Direct-to-consumer aggregator leveraging predictive analytics for inventory."
+            }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const sectorFilter = document.getElementById('sectorFilter');
+        const topTargetName = document.getElementById('topTargetName');
+        const topTargetScore = document.getElementById('topTargetScore');
+        const topTargetDesc = document.getElementById('topTargetDesc');
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            data.forEach(target => {
+                const row = `
+                    <tr>
+                        <td style="font-weight: 600;">${target.name}</td>
+                        <td>${target.sector}</td>
+                        <td>${target.country}</td>
+                        <td class="num">${target.revenue}</td>
+                        <td class="num">${target.ebitda}</td>
+                        <td class="num">${target.multiple}</td>
+                        <td class="num fit-score">${target.fit}</td>
+                        <td class="description">${target.desc}</td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+
+            updateTopTarget(data);
+        }
+
+        function updateTopTarget(data) {
+            if (data.length === 0) {
+                topTargetName.textContent = 'No matching targets';
+                topTargetScore.textContent = '-';
+                topTargetDesc.textContent = 'Adjust your filters to see potential acquisitions.';
+                return;
+            }
+
+            // Find target with highest fit score
+            const top = data.reduce((prev, current) => (prev.fit > current.fit) ? prev : current);
+            
+            topTargetName.textContent = top.name;
+            topTargetScore.textContent = top.fit;
+            topTargetDesc.textContent = top.desc;
+        }
+
+        function filterData() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const sectorValue = sectorFilter.value;
+
+            const filtered = targets.filter(target => {
+                const matchesSearch = target.name.toLowerCase().includes(searchTerm) || 
+                                    target.desc.toLowerCase().includes(searchTerm);
+                const matchesSector = sectorValue === "" || target.sector === sectorValue;
+                
+                return matchesSearch && matchesSector;
+            });
+
+            renderTable(filtered);
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', filterData);
+        sectorFilter.addEventListener('change', filterData);
+
+        // Initial Render
+        renderTable(targets);
+    </script>
+</body>
+</html>
